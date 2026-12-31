@@ -39,6 +39,17 @@ public class AuthService {
 
     @Transactional
     public User create(String name, String email, String password, Role role) {
+        return createAccount(name, email, password, role, null);
+    }
+
+    @Transactional
+    public User addMember(String name, String email, String password, Role role, User actor) {
+        require(actor.active && actor.role == Role.OWNER, "Owner access required.");
+        return createAccount(name, email, password, role, actor.email);
+    }
+
+    private User createAccount(
+            String name, String email, String password, Role role, String creator) {
         email = required(email).toLowerCase(Locale.ROOT);
         require(!user.existsByEmail(email), "This email is already registered.");
         require(
@@ -55,7 +66,8 @@ public class AuthService {
                                 role,
                                 true,
                                 clock.instant()));
-        audit.log(email, "ACCOUNT_CREATED", "User", account.id, role.name());
+        audit.log(creator == null ? email : creator, "ACCOUNT_CREATED", "User", account.id,
+                creator == null ? role.name() : email + " • " + role.name());
         return account;
     }
 

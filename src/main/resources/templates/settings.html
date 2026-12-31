@@ -7,7 +7,27 @@
 <label>Upcoming days<input type="number" name="upcoming" min="0" required th:value="${policy.upcomingDays}"></label>
 </div><label class="check"><input type="checkbox" name="allow" value="true" th:checked="${policy.allowBestBeforeSaleWithWarning}"> Allow sales past Best Before after cashier acknowledgement</label>
 <button>Save policy</button></form></article>
-<article class="panel"><h2>Team access</h2><p>Changes apply on the next request. You cannot modify your own access.</p>
+<article class="panel" id="team">
+<div class="panel-title"><h2>Team access</h2>
+<button type="button" data-open="add-member">+ Add Team Member</button></div>
+<p>Changes apply on the next request. You cannot modify your own access.</p>
+<div role="alert" class="flash bad" th:if="${memberError}" th:text="${memberError}"></div>
+<dialog id="add-member" aria-labelledby="member-title">
+  <h2 id="member-title">Add Team Member</h2>
+  <form method="post" th:action="@{/settings/members}">
+    <label>Full Name<input name="fullName" maxlength="100" autocomplete="off" required></label>
+    <label>Email<input type="email" name="email" maxlength="254" autocomplete="off" required></label>
+    <label>Password<input type="password" name="password" minlength="8" maxlength="72"
+        autocomplete="new-password" required>
+      <small>At least 8 characters, up to 72 UTF-8 bytes.</small></label>
+    <label>Role<select name="role" required>
+      <option th:each="r:${roles}" th:value="${r}" th:text="${r}"
+              th:selected="${r.name()=='CASHIER'}"></option>
+    </select></label>
+    <small>Cashiers can make sales, view invoices and process returns. Owners have full store access.</small>
+    <button type="submit">Create account</button>
+  </form>
+</dialog>
 <form class="line" th:each="u:${users}" method="post" th:action="@{/settings/access}">
 <input type="hidden" name="id" th:value="${u.id}">
 <div><b th:text="${u.fullName}"></b><small th:text="${u.email}"></small></div>

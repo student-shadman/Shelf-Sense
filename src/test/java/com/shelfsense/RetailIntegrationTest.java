@@ -108,6 +108,51 @@ class RetailIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired MockMvc mvc;
 
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder
+            memberForm(String email, String password) {
+        return post("/settings/members")
+                .param("fullName", "Test Cashier").param("email", email)
+                .param("password", password).param("role", "CASHIER");
+    }
+
+    @Test
+    void ownerCreatesCashierWithAuditAndValidation() throws Exception {
+        var admin = user(owner.email).roles("OWNER");
+        String email = "new.cashier@example.org";
+        String password = unique();
+        mvc.perform(get("/settings").with(admin))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/settings/members")));
+        mvc.perform(memberForm(email, password).with(admin)).andExpect(status().isForbidden());
+        mvc.perform(memberForm(email, "short").with(admin).with(csrf()))
+                .andExpect(flash().attributeExists("memberError"));
+        assertThat(users.existsByEmail(email)).isFalse();
+        mvc.perform(memberForm(email, password).with(admin).with(csrf()))
+                .andExpect(redirectedUrl("/settings"));
+        var account = auth.current(email);
+        assertThat(account.role).isEqualTo(Role.CASHIER);
+        assertThat(new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder()
+                .matches(password, account.passwordHash)).isTrue();
+        assertThat(jdbc.queryForObject(
+                "select count(*) from audit_logs where action='ACCOUNT_CREATED' and entity_id=? and user_email=?",
+                Integer.class, account.id, owner.email)).isOne();
+        mvc.perform(memberForm(email.toUpperCase(java.util.Locale.ROOT), password).with(admin).with(csrf()))
+                .andExpect(flash().attribute("memberError", "This email is already registered."));
+        mvc.perform(post("/login").with(csrf()).param("username", email).param("password", password))
+                .andExpect(redirectedUrl("/"));
+    }
+
+    @Test
+    void nonOwnersCannotCreateMembers() throws Exception {
+        for (Role role : List.of(Role.MANAGER, Role.CASHIER, Role.INVENTORY_STAFF)) {
+            var staff = auth.create("Staff", unique()+"@example.org", unique(), role);
+            mvc.perform(memberForm("blocked@example.org", unique())
+                            .with(user(staff.email).roles(role.name())).with(csrf()))
+                    .andExpect(status().isForbidden());
+        }
+        assertThat(users.existsByEmail("blocked@example.org")).isFalse();
+    }
+
     User owner;
     Category category;
 

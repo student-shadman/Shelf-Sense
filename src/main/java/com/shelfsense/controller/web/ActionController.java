@@ -19,6 +19,12 @@ import com.shelfsense.service.SaleService;
 import com.shelfsense.service.SupplierService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import org.springframework.validation.BindingResult;
+import com.shelfsense.exception.BusinessRuleException;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -78,6 +84,34 @@ public class ActionController {
 
     private User actor(Principal principal) {
         return auth.current(principal.getName());
+    }
+
+    public record TeamMember(
+            @NotBlank @Size(max = 100) String fullName,
+            @NotBlank @Email @Size(max = 254) String email,
+            @NotBlank @Size(min = 8, max = 72) String password,
+            @NotNull Role role) {
+        @Override
+        public String toString() {
+            return "TeamMember[redacted]";
+        }
+    }
+
+    @PostMapping("/settings/members")
+    public String addMember(@Valid @ModelAttribute TeamMember member, BindingResult validation,
+                            Principal principal, RedirectAttributes flash) {
+        try {
+            require(!validation.hasErrors(),
+                    "Enter a name, valid email, role and password of 8–72 characters.");
+            auth.addMember(member.fullName(), member.email(), member.password(), member.role(),
+                    actor(principal));
+            return done(flash, "settings", "Team member added. They can now sign in.");
+        } catch (BusinessRuleException ex) {
+            flash.addFlashAttribute("memberError", ex.getMessage());
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            flash.addFlashAttribute("memberError", "This email is already registered.");
+        }
+        return "redirect:/settings#team";
     }
 
     @PostMapping("/products")
