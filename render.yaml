@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: shelf-sense
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeployTrigger: off
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: STORE_REGISTRATION
+        value: "false"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:TieredStopAtLevel=1 -Xmx240m -Xss512k"
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "4"
+      - key: SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE
+        value: "0"
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: STORE_OWNER_EMAIL
+        sync: false
+      - key: STORE_OWNER_PASSWORD
+        sync: false
