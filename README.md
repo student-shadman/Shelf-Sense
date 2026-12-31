@@ -1,5 +1,8 @@
 # ShelfSense
 
+Live URL is ready :
+https://shelf-sense-nx41.onrender.com
+
 **Every batch. Every sale. In sight.**
 
 ShelfSense is a single-store grocery inventory and billing system. It helps a shop decide what it can sell today, which batch to use first, what was lost to waste and when to reorder. Quantities live on batches, so each sale and return can be traced to the goods involved.
