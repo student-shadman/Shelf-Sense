@@ -1,0 +1,17 @@
+<section th:fragment="content">
+<article class="panel"><h2>Expiry policy</h2>
+<form method="post" th:action="@{/settings/policy}">
+<div class="fields">
+<label>Critical days<input type="number" name="critical" min="0" required th:value="${policy.criticalDays}"></label>
+<label>Warning days<input type="number" name="warning" min="0" required th:value="${policy.warningDays}"></label>
+<label>Upcoming days<input type="number" name="upcoming" min="0" required th:value="${policy.upcomingDays}"></label>
+</div><label class="check"><input type="checkbox" name="allow" value="true" th:checked="${policy.allowBestBeforeSaleWithWarning}"> Allow sales past Best Before after cashier acknowledgement</label>
+<button>Save policy</button></form></article>
+<article class="panel"><h2>Team access</h2><p>Changes apply on the next request. You cannot modify your own access.</p>
+<form class="line" th:each="u:${users}" method="post" th:action="@{/settings/access}">
+<input type="hidden" name="id" th:value="${u.id}">
+<div><b th:text="${u.fullName}"></b><small th:text="${u.email}"></small></div>
+<select name="role" aria-label="Role" th:disabled="${me.id==u.id}"><option th:each="r:${roles}" th:value="${r}" th:text="${r}" th:selected="${u.role==r}"></option></select>
+<label class="check"><input type="checkbox" name="active" value="true" th:checked="${u.active}" th:disabled="${me.id==u.id}"> Active</label>
+<button class="small light" th:disabled="${me.id==u.id}">Update</button></form></article>
+</section>

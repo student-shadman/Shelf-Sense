@@ -1,0 +1,10 @@
+<section th:fragment="content">
+<div class="toolbar"><input class="search" type="search" placeholder="Search…" aria-label="Search rows" data-search><select data-filter="type" aria-label="Payment"><option value="">All payments</option><option th:each="p:${payments}" th:text="${p}"></option></select><label>From<input type="date" data-from></label><label>To<input type="date" data-to></label><span class="grow"></span><a href="/pos" class="button">+ New sale</a></div>
+<div class="table"><table><thead><tr><th>Invoice</th><th>Time</th><th>Cashier</th><th>Customer</th><th>Payment</th><th>Status</th><th>Billed</th><th></th></tr></thead>
+<tbody><tr data-row th:each="s:${sales}" th:attr="data-type=${s.paymentMethod},data-date=${s.createdAt.atZone(zone).toLocalDate()}">
+<td><a th:href="|/sales/${s.id}/invoice|" th:text="${s.invoiceNumber}"></a></td>
+<td th:text="${#temporals.format(s.createdAt.atZone(zone),'dd MMM yy, HH:mm')}"></td><td th:text="${people[s.cashierId]}"></td>
+<td th:text="${s.customerName ?: 'Walk-in'}"></td><td th:text="${s.paymentMethod}"></td>
+<td><span class="badge" th:classappend="${s.status.name()=='COMPLETED'?'SAFE':'WARNING'}" th:text="${s.status}"></span></td>
+<td th:text="|₹${s.totalAmount}|"></td><td><a th:href="|/sales/${s.id}/invoice|">View / return</a></td></tr></tbody></table></div>
+</section>

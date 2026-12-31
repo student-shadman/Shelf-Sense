@@ -1,0 +1,17 @@
+<section th:fragment="content">
+<div class="toolbar"><input class="search" type="search" placeholder="Search…" aria-label="Search rows" data-search><span class="grow"></span><a class="button light" href="/suppliers">Suppliers</a><button data-open="offer">+ Add offer</button></div>
+<p>Best value combines unit price (70%), delivery speed (15%) and reliability (15%).</p>
+<dialog id="offer"><h2>New supplier offer</h2><form method="post" th:action="@{/suppliers/offer}">
+<label>Supplier<select name="supplierId" required><option th:each="s:${vendors}" th:if="${s.active}" th:value="${s.id}" th:text="${s.name}"></option></select></label><label>Product<select name="productId" required><option value="">Select product</option><option th:each="p:${catalog.products.values()}" th:if="${p.active}" th:value="${p.id}" th:text="|${p.name} · ${p.unitLabel}|"></option></select></label>
+<div class="fields"><label>Pack size<input type="number" name="size" step=".001" min=".001" required></label>
+<label>Pack unit<select name="unit" required><option th:each="u:${units}" th:value="${u}" th:text="${u}"></option></select></label>
+<label>Pack price ₹<input type="number" name="price" step=".01" min=".01" required></label>
+<label>Delivery days<input type="number" name="lead" min="0" required></label></div>
+<label>Notes<input name="notes"></label><button>Add offer</button></form></dialog>
+<div class="table"><table><thead><tr><th>Product</th><th>Supplier</th><th>Pack</th><th>Unit price</th><th>Delivery</th><th>Rating</th><th>Score / 100</th></tr></thead>
+<tbody><th:block th:each="r:${catalog.rows}"><tr data-row th:each="c:${catalog.offers[r.product.id]}" th:with="o=${c.offer}" th:attr="data-extra=${r.product.sku}">
+<td th:text="${r.product.name}"></td><td th:text="${c.supplier.name}"></td><td th:text="|${o.packQuantity} ${o.packUnit} · ₹${o.packPrice}|"></td>
+<td><b th:text="|₹${o.normalizedUnitPrice.stripTrailingZeros().toPlainString()}/${o.baseUnit}|"></b> <span class="badge SAFE" th:if="${c.lowest}">Lowest price</span></td>
+<td th:text="|${o.leadTimeDays} days|"></td><td th:text="${c.supplier.reliabilityScore}"></td>
+<td><b th:text="${c.score}"></b> <span class="badge UPCOMING" th:if="${c.best}">Best value</span></td></tr></th:block></tbody></table></div>
+</section>

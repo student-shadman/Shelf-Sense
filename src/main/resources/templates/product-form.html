@@ -1,0 +1,23 @@
+<section th:fragment="content">
+<form class="panel" method="post" th:action="@{/products}">
+<input type="hidden" name="id" th:value="${item?.id}">
+<h2>Product details</h2><div class="fields">
+<label>Product name<input name="name" th:value="${item?.name}" maxlength="100" required></label>
+<label>SKU<input name="sku" th:value="${item?.sku}" maxlength="100" required></label>
+<label>EAN / UPC barcode<input name="barcode" th:value="${item?.barcode}" maxlength="100" ></label>
+<label>Brand<input name="brand" th:value="${item?.brand}" maxlength="100" ></label>
+<label>Unit label<input name="unitLabel" th:value="${item?.unitLabel}" maxlength="100" required></label>
+<label>Category<select name="categoryId" required><option th:each="c:${catalog.categories.values()}" th:selected="${item?.categoryId==c.id}" th:value="${c.id}" th:text="${c.name}"></option></select></label>
+<label>Stock unit<select name="unitType" required><option th:each="u:${units}" th:if="${item==null or u==item.unitType}" th:selected="${item?.unitType==u}" th:value="${u}" th:text="${u}"></option></select></label>
+<label class="check"><input type="checkbox" name="allowFractionalQty" value="true" th:checked="${item!=null and item.allowFractionalQty}"> Fractional sales</label>
+<label class="check"><input type="checkbox" name="active" value="true" th:checked="${item==null or item.active}"> Active</label></div>
+<h2>Price &amp; restocking</h2><div class="fields">
+<label>Selling price ₹<input type="number" min="0" step=".01" name="sellingPrice" th:value="${item?.sellingPrice ?: 0}" required></label>
+<label>GST %<input type="number" min="0" step=".01" name="gstRate" th:value="${item?.gstRate ?: 0}" required></label>
+<label>Fallback daily demand<input type="number" min="0" step=".001" name="avgDailyDemand" th:value="${item?.avgDailyDemand ?: 0}" required></label>
+<label>Safety stock<input type="number" min="0" step=".001" name="safetyStock" th:value="${item?.safetyStock ?: 5}" required></label>
+<label>Lead time in days<input type="number" min="0" step="1" name="defaultLeadTimeDays" th:value="${item?.defaultLeadTimeDays ?: 3}" required></label>
+<label>Cost per order ₹<input type="number" min="0" step=".01" name="orderingCost" th:value="${item?.orderingCost ?: 100}" required></label>
+<label>Annual holding cost per unit ₹<input type="number" min="0" step=".01" name="holdingCostPerUnit" th:value="${item?.holdingCostPerUnit ?: 5}" required></label>
+</div><div class="row"><button>Save product</button><a href="/products">Cancel</a></div></form>
+</section>

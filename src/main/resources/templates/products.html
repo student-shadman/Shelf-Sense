@@ -1,0 +1,24 @@
+<section th:fragment="content">
+<div class="toolbar">
+<input class="search" type="search" placeholder="Search…" aria-label="Search rows" data-search>
+<select data-filter="category" aria-label="Category"><option value="">All categories</option>
+<option th:each="c:${catalog.categories.values()}" th:value="${c.id}" th:text="${c.name}"></option></select>
+<span class="grow"></span>
+<th:block th:if="${manage}">
+<a class="button light" href="/reports/products.csv">Export CSV</a>
+<button class="light" data-open="import">Import CSV</button><a href="/products/new" class="button">+ Add product</a>
+</th:block>
+</div>
+<dialog id="import" th:if="${manage}">
+<h2>Import new products</h2><p>Use the columns in <a href="/reports/products.csv">Products CSV</a>. Keep the header and add up to 1,000 new rows. Valid rows are saved individually.</p>
+<form method="post" th:action="@{/products/import}" enctype="multipart/form-data"><input type="file" accept=".csv" name="file" required><button>Import</button></form></dialog>
+<details th:if="${results}" open class="panel"><summary>Import results</summary><p th:each="r:${results}" th:text="${r}"></p></details>
+<div class="table"><table>
+<thead><tr><th>Product / SKU</th><th>Category</th><th>Price</th><th>GST</th><th>Sellable</th><th>Blocked</th><th>Stock level</th><th></th></tr></thead>
+<tbody><tr th:each="r:${catalog.rows}" th:with="p=${r.product}" data-row th:attr="data-category=${p.categoryId},data-extra=${p.barcode}">
+<td><a th:href="|/products/${p.id}|" th:text="${p.name}"></a><small th:text="|${p.sku} · ${p.unitLabel}|"></small></td>
+<td><span class="badge" th:text="${r.category.name}"></span></td><td th:text="|₹${p.sellingPrice}|"></td>
+<td th:text="|${p.gstRate}%|"></td><td th:text="${r.sellable}"></td><td th:text="${r.blocked}"></td>
+<td><span class="badge" th:classappend="${!p.active?'':(r.low?'CRITICAL':'SAFE')}" th:text="${!p.active?'Inactive':(r.low?'Reorder':'In stock')}"></span><small th:text="|ROP ${r.rop}|"></small></td>
+<td><a th:if="${manage}" th:href="|/products/${p.id}/edit|">Edit</a></td></tr></tbody></table></div>
+</section>

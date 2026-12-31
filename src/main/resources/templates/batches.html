@@ -1,0 +1,42 @@
+<section th:fragment="content">
+<div class="toolbar"><a href="/inventory/batches" th:if="${only!=null}">All batches</a><span class="grow"></span>
+<a href="/inventory/movements" class="button light">Movement ledger</a><button data-open="receive">+ Opening batch</button></div>
+<dialog id="receive"><h2>Receive opening stock</h2>
+<label>Scan barcode<input id="batch-code" placeholder="Scan and press Enter"></label><small id="scan-result" role="status"></small>
+<form method="post" th:action="@{/inventory/batches}">
+<label>Product<select name="productId" required><option value="">Select product</option><option th:each="p:${catalog.products.values()}" th:if="${p.active}" th:value="${p.id}" th:text="|${p.name} · ${p.unitLabel}|"></option></select></label>
+<label>Supplier<select name="supplierId"><option value="">No supplier</option><option th:each="s:${vendors}" th:if="${s.active}" th:value="${s.id}" th:text="${s.name}"></option></select></label>
+<div class="fields">
+<label>Batch number<input name="number" required></label><label>Received<input type="date" name="received" th:max="${today}" th:value="${today}" required></label>
+<label>Use by<input type="date" name="useBy"></label><label>Best before<input type="date" name="best"></label>
+<label>Quantity<input type="number" name="qty" min="0.001" step="0.001" required></label><label>Unit cost ₹<input type="number" name="cost" min="0" step="0.01" required></label></div><button>Receive stock</button></form></dialog>
+<div class="toolbar"><input class="search" type="search" placeholder="Search…" aria-label="Search rows" data-search>
+<select data-filter="product" aria-label="Product"><option value="">All products</option><option th:each="p:${catalog.products.values()}" th:value="${p.id}" th:text="${p.name}"></option></select>
+<select data-filter="state" aria-label="Expiry status"><option value="">All statuses</option><option th:each="s:${states}" th:value="${s}" th:text="${s}"></option></select>
+<select data-filter="kind" aria-label="Date type"><option value="">All dates</option><option>Use By</option><option>Best Before</option><option>Undated</option></select><button class="light" type="button" id="clear">Clear filters</button></div>
+<div class="table"><table>
+<thead><tr><th>Product / batch</th><th>Received</th><th>Use by</th><th>Best before</th><th>Expiry status</th><th>Available</th><th>Unit cost</th><th>Actions</th></tr></thead>
+<tbody><th:block th:each="lot:${catalog.lots}" th:with="b=${lot.batch},s=${lot.status},p=${lot.product}">
+<tr data-row th:if="${(screen!='expiry' or b.availableQuantity.signum()>0) and (only==null or only==p.id)}"
+ th:attr="data-product=${p.id},data-extra=${p.sku+' '+p.barcode},data-state=${s.level},data-kind=${s.type},data-batch=${b.id}">
+<td><b th:text="${p.name}"></b><small th:text="${b.batchNumber}"></small></td>
+<td th:text="${b.receivedDate}"></td><td th:text="${b.useByDate ?: '—'}"></td><td th:text="${b.bestBeforeDate ?: '—'}"></td>
+<td><span class="badge" th:classappend="${s.level}" th:text="${s.label}"></span>
+<small th:if="${s.days!=null}" th:text="${s.days<0 ? (s.blocked?'Sale blocked':'Warning required') : (s.days==0?'Today':s.days+' days left')}"></small></td>
+<td th:text="|${b.availableQuantity} ${p.unitLabel}|"></td><td th:text="|₹${b.purchaseCost}|"></td>
+<td><div class="row">
+<button class="light small" th:if="${screen!='expiry'}" th:attr="data-open=|adjust${b.id}|">Adjust</button>
+<button class="danger small" th:if="${b.availableQuantity.signum()>0}" th:attr="data-open=|waste${b.id}|">Write off</button>
+</div>
+<dialog th:id="|adjust${b.id}|"><h2>Adjust stock</h2><p th:text="|${p.name} · ${b.batchNumber}|"></p>
+<form method="post" th:action="@{/inventory/adjust}">
+<input name="id" type="hidden" th:value="${b.id}"><label>Counted quantity<input type="number" min="0" step=".001" name="counted" th:value="${b.availableQuantity}" required></label>
+<label>Reason<input name="reason" placeholder="Physical count or missing stock" required></label><button>Record adjustment</button></form></dialog>
+<dialog th:id="|waste${b.id}|"><h2>Write off as waste</h2><p th:text="|${p.name} · ${b.batchNumber}|"></p>
+<form method="post" th:action="@{/expiry/waste}"><input name="id" type="hidden" th:value="${b.id}">
+<label>Quantity<input name="qty" type="number" min=".001" step=".001" th:max="${b.availableQuantity}" th:value="${b.availableQuantity}" required></label>
+<label>Reason<select name="reason" required><option th:each="r:${reasons}" th:value="${r}" th:text="${#strings.replace(r.name(),'_',' ')}"
+th:selected="${r.name()==(s.days!=null and s.days lt 0 ? (s.type=='Use By'?'EXPIRED_USE_BY':'EXPIRED_BEST_BEFORE'):'DAMAGED')}"></option></select></label>
+<label>Notes<input name="notes" maxlength="255"></label><button class="danger">Confirm write-off</button></form></dialog>
+</td></tr></th:block></tbody></table></div>
+</section>

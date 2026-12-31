@@ -1,0 +1,30 @@
+# Maven outputs and distributable archives
+target/
+*.zip
+*.jar
+!.mvn/wrapper/*.jar
+
+# Local inventory and runtime files
+data/
+*.db
+*.mv.db
+*.trace.db
+*.log
+
+# Credentials and private configuration
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.yaml
+application-local.properties
+*.pem
+*.key
+*.p12
+*.jks
+
+# Editors and local utilities
+.idea/
+.vscode/
+*.iml
+.tools/

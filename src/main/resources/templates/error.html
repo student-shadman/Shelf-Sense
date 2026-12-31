@@ -1,0 +1,8 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>ShelfSense · Request error</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/css/shelfsense.css"><script defer src="/js/app.js"></script></head>
+<body class="failure"><section class="panel"><a href="/" class="brand"><span><svg aria-hidden="true"><use href="/icons.svg#mark"/></svg></span>ShelfSense</a>
+<h1 th:text="${status==404?'Page not found':(status==403?'Access denied':(status==500?'Something went wrong':'Check your request'))}"></h1>
+<p th:text="${detail ?: 'Please return to your store and try again.'}"></p>
+<div class="row"><button id="back">Go back</button><a href="/" class="button light">Store home</a></div>
+</section></body></html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title th:text="|${title} · ShelfSense|"></title>
+  <link rel="stylesheet" href="/css/shelfsense.css">
+  <script defer src="/js/app.js"></script>
+  <script th:if="${screen=='pos'}" defer src="/js/pos.js"></script>
+  <th:block th:if="${screen=='dashboard' or screen=='reports'}">
+    <script defer src="/js/charts.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" id="chart-lib" crossorigin="anonymous"></script>
+  </th:block>
+</head>
+<body>
+<aside>
+  <a href="/" class="brand"><span><svg aria-hidden="true"><use href="/icons.svg#mark"/></svg></span>ShelfSense</a>
+  <nav>
+    <small th:if="${manage}">Overview</small>
+    <a th:if="${manage}" href="/" th:classappend="${path=='/'}?'active'"><svg aria-hidden="true"><use href="/icons.svg#home"/></svg>Dashboard</a>
+    <small th:if="${stock}">Inventory</small>
+    <a th:if="${stock}" href="/products" th:classappend="${path=='/products' or #strings.startsWith(path,'/products/')}?'active'"><svg aria-hidden="true"><use href="/icons.svg#box"/></svg>Products</a>
+    <a th:if="${manage}" href="/categories" th:classappend="${path=='/categories' or #strings.startsWith(path,'/categories/')}?'active'"><svg aria-hidden="true"><use href="/icons.svg#tag"/></svg>Categories</a>
+    <a th:if="${stock}" href="/inventory/batches" th:classappend="${path=='/inventory/batches' or #strings.startsWith(path,'/inventory/batches/')}?'active'"><svg aria-hidden="true"><use href="/icons.svg#stock"/></svg>Stock batches</a>
+    <a th:if="${stock}" href="/expiry" th:classappend="${path=='/expiry' or #strings.startsWith(path,'/expiry/')}?'active'"><svg aria-hidden="true"><use href="/icons.svg#clock"/></svg>Expiry & waste</a>
+    <a th:if="${stock}" href="/inventory/movements" th:classappend="${path=='/inventory/movements' or #strings.startsWith(path,'/inventory/movements/')}?'active'"><svg aria-hidden="true"><use href="/icons.svg#ledger"/></svg>Movements</a>
+    <small th:if="${till}">Operations</small>
+    <a th:if="${till}" href="/pos" th:classappend="${path=='/pos' or #strings.startsWith(path,'/pos/')}?'active'"><svg aria-hidden="true"><use href="/icons.svg#cart"/></svg>Point of sale</a>
+    <a th:if="${till}" href="/sales" th:classappend="${path=='/sales' or #strings.startsWith(path,'/sales/')}?'active'"><svg aria-hidden="true"><use href="/icons.svg#sale"/></svg>Sales history</a>
+    <a th:if="${manage}" href="/purchases" th:classappend="${path=='/purchases' or #strings.startsWith(path,'/purchases/')}?'active'"><svg aria-hidden="true"><use href="/icons.svg#truck"/></svg>Purchases</a>
+    <a th:if="${manage}" href="/suppliers" th:classappend="${path=='/suppliers' or #strings.startsWith(path,'/suppliers/')}?'active'"><svg aria-hidden="true"><use href="/icons.svg#shop"/></svg>Suppliers</a>
+    <small th:if="${manage}">Intelligence</small>
+    <a th:if="${manage}" href="/restocking" th:classappend="${path=='/restocking' or #strings.startsWith(path,'/restocking/')}?'active'"><svg aria-hidden="true"><use href="/icons.svg#trend"/></svg>Restocking</a>
+    <a th:if="${manage}" href="/reports" th:classappend="${path=='/reports' or #strings.startsWith(path,'/reports/')}?'active'"><svg aria-hidden="true"><use href="/icons.svg#report"/></svg>Reports</a>
+    <small th:if="${owner}">Administration</small>
+    <a th:if="${owner}" href="/settings" th:classappend="${path=='/settings' or #strings.startsWith(path,'/settings/')}?'active'"><svg aria-hidden="true"><use href="/icons.svg#ledger"/></svg>Settings</a>
+    <a th:if="${owner}" href="/audit" th:classappend="${path=='/audit' or #strings.startsWith(path,'/audit/')}?'active'"><svg aria-hidden="true"><use href="/icons.svg#audit"/></svg>Audit log</a>
+  </nav>
+  <div class="sidefoot"><i></i>Single store <span>INR</span></div>
+</aside>
+<div id="shade"></div>
+<div class="workspace">
+<header>
+  <button type="button" class="icon" id="toggle" aria-label="Toggle navigation"><svg aria-hidden="true"><use href="/icons.svg#menu"/></svg></button>
+  <form class="quick" method="get" th:action="${stock?'/products':'/pos'}">
+    <svg aria-hidden="true"><use href="/icons.svg#search"/></svg><input name="q" aria-label="Find a product" placeholder="Search products, SKUs or barcodes" autocomplete="off"><kbd>/</kbd>
+  </form>
+  <div class="grow"></div>
+  <details class="alerts" th:if="${stock}"><summary aria-label="Stock alerts"><svg aria-hidden="true"><use href="/icons.svg#bell"/></svg><b th:text="${manage ? catalog.alerts : catalog.urgent}"></b></summary>
+    <div class="panel"><a href="/expiry" th:text="|${catalog.urgent} expired or critical batches|"></a>
+    <a th:if="${manage}" href="/restocking" th:text="|${catalog.reorders} products to reorder|"></a></div>
+  </details>
+  <div class="account"><span class="avatar" th:text="${#strings.substring(me.fullName,0,1)}"></span>
+    <strong><span th:text="${me.fullName}"></span><small th:text="${#strings.replace(me.role.name(),'_',' ')}"></small></strong></div>
+  <form method="post" th:action="@{/logout}"><button class="icon" title="Sign out" aria-label="Sign out"><svg aria-hidden="true"><use href="/icons.svg#exit"/></svg></button></form>
+</header>
+<main>
+  <div class="heading">
+    <h1 th:text="${title}"></h1>
+    <span class="date" th:text="${#temporals.format(today,'EEEE, dd MMM yyyy')}"></span>
+    <a th:if="${manage and screen=='dashboard'}" href="/pos" class="button"><svg aria-hidden="true"><use href="/icons.svg#cart"/></svg> New sale</a>
+  </div>
+  <div role="status" class="flash" th:if="${success}" th:text="${success}"></div>
+  <section th:replace="~{${screen} :: content}"></section>
+</main>
+</div>
+</body></html>

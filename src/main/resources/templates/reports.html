@@ -1,0 +1,26 @@
+<section th:fragment="content">
+<div class="toolbar"><a class="button light" href="/reports/products.csv">Products CSV ↓</a>
+<a class="button light" href="/reports/sales.csv">Sales CSV ↓</a>
+<a class="button light" href="/reports/batches.csv">Batches CSV ↓</a>
+<a class="button light" href="/reports/movements.csv">Movements CSV ↓</a>
+<a class="button light" href="/reports/waste.csv">Waste CSV ↓</a></div>
+<div class="chart-grid">
+  <article class="panel"><div class="panel-title"><h2>Sales trend</h2><small>Last 7 days · ₹</small></div>
+    <div class="chart"><canvas id="trend" hidden></canvas>
+    <div class="fallback"><div th:each="d:${report.trend}" class="line"><span th:text="${d.label}"></span><b th:text="|₹${d.revenue} sales · ₹${d.profit} profit|"></b></div></div></div>
+  </article>
+  <article class="panel"><div class="panel-title"><h2>Expiry distribution</h2><small>Open batches</small></div>
+    <div class="chart"><canvas id="expiry-chart" hidden></canvas>
+    <div class="fallback"><div th:each="e:${report.distribution}" class="line"><span class="badge" th:classappend="${e.key}" th:text="${e.key}"></span><b th:text="${e.value}"></b></div></div></div>
+  </article>
+</div>
+<div class="grid">
+<article class="panel"><div class="panel-title"><h2>Waste by reason</h2><b th:text="|₹${report.loss} total|"></b></div>
+<div class="chart"><canvas id="loss" hidden></canvas><div class="fallback"><p th:if="${report.losses.empty}">No write-offs yet.</p>
+<div class="line" th:each="e:${report.losses}"><span th:text="${e.key}"></span><b th:text="|₹${e.value}|"></b></div></div></div></article>
+<article class="panel"><h2>Top sellers</h2><p>Units sold in the last 30 days</p>
+<div class="line" th:each="r:${report.top}"><b th:text="${r.product.name}"></b><span th:text="|${r.sold} ${r.product.unitLabel}|"></span></div></article>
+</div>
+<article class="panel"><h2>Slow-moving stock</h2><p>One unit or less sold over the last 30 days</p>
+<div class="line" th:each="r:${report.slow}"><a th:href="|/products/${r.product.id}|" th:text="${r.product.name}"></a><span th:text="|${r.sellable} ${r.product.unitLabel} on hand|"></span><b th:text="|₹${r.value}|"></b></div></article>
+</section>

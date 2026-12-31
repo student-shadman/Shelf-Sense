@@ -1,0 +1,9 @@
+<section th:fragment="content">
+<form class="panel toolbar" method="post" th:action="@{/categories}">
+<label>Category name<input name="name" required></label><label>Description<input name="description"></label><button>+ Add category</button></form>
+<div class="toolbar"><input class="search" type="search" placeholder="Search…" aria-label="Search rows" data-search></div>
+<div class="grid"><article class="panel" data-row th:each="c:${catalog.categories.values()}">
+<h2 th:text="${c.name}"></h2><p th:text="${c.description}"></p><details><summary>Edit category</summary>
+<form class="toolbar" method="post" th:action="@{/categories}"><input name="id" type="hidden" th:value="${c.id}">
+<label>Name<input name="name" th:value="${c.name}" required></label><label>Description<input name="description" th:value="${c.description}"></label><button>Save</button></form></details></article></div>
+</section>

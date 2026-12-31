@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShelfSense · Store access</title>
+<link rel="stylesheet" href="/css/shelfsense.css"><script defer src="/js/app.js"></script>
+</head>
+<body class="auth">
+<main>
+  <section class="story">
+    <a href="/" class="brand"><span><svg aria-hidden="true"><use href="/icons.svg#mark"/></svg></span>ShelfSense</a>
+    <div><span class="eyebrow">INVENTORY &amp; BILLING</span>
+    <h1>Every batch.<br>Every sale.<br><em>In sight.</em></h1>
+    <p>Track expiry dates, bill from the right batch and know when to reorder.</p></div>
+    <svg class="shelf" viewBox="0 0 430 160" aria-hidden="true">
+      <g fill="#18344b"><rect x="4" y="125" width="422" height="12" rx="6"/><rect x="25" y="137" width="380" height="16" rx="4"/></g>
+      <g fill="#d8f7eb"><path d="M24 124V53l19-23V17h38v13l18 23v71z"/><path fill="#66d4b0" d="M24 52h51v72H24zm19-35h38v12H43z"/><path fill="#10a687" d="M75 52h24v72H75z"/><circle cx="49" cy="83" r="15"/></g>
+      <path fill="#e7aa69" d="M112 124V65l7-10-6-13h97l-6 13 7 10v59z"/><path fill="#ffda9f" d="M112 68h98v39h-98z"/>
+      <g fill="#60a5fa"><rect x="224" y="37" width="52" height="87" rx="13"/><rect x="228" y="24" width="44" height="14" rx="4"/></g>
+      <path fill="#dbeafe" d="M224 65h52v40h-52z"/>
+      <g fill="#f78c77"><circle cx="315" cy="99" r="25"/><circle cx="370" cy="99" r="25"/><circle cx="343" cy="56" r="25"/></g>
+      <path fill="#34d399" d="M343 34q-6-24 30-22-8 20-30 22M342 32q-5-23-28-20 7 18 28 20"/>
+      <path stroke="#12314a" stroke-width="3" fill="none" d="M130 50h63m-58 29h51m-43 9h35M241 79h18m-18 7h18"/>
+    </svg>
+  </section>
+  <section class="access">
+    <h2 th:text="${register?'Create an account':'Welcome back'}"></h2>
+    <p th:text="${register?'New accounts have cashier access.':'Sign in to manage your store.'}"></p>
+    <div class="flash bad" th:if="${param.error}">Incorrect email or password, or account disabled.</div>
+    <div class="flash bad" th:if="${problem}" th:text="${problem}"></div>
+    <div class="flash" th:if="${param.registered}">Account created. Sign in to continue.</div>
+    <div class="flash" th:if="${param.logout}">Signed out successfully.</div>
+    <form method="post" th:action="${register?'/register':'/login'}">
+      <label th:if="${register}">Full name<input name="fullName" required maxlength="100" autocomplete="name"></label>
+      <label>Email address<input type="email" th:name="${register?'email':'username'}" id="email" placeholder="you@store.com" required autocomplete="username"></label>
+      <label>Password<input id="password" name="password" type="password" minlength="8" required placeholder="At least 8 characters" th:autocomplete="${register?'new-password':'current-password'}"></label>
+      <button th:text="${register?'Create account':'Sign in'}"></button>
+    </form>
+    <p th:if="${enabled}" class="center"><span th:text="${register?'Already registered?':'New to ShelfSense?'}"></span>
+      <a th:href="${register?'/login':'/register'}" th:text="${register?'Sign in':'Create an account'}"></a></p>
+    <details class="demo" th:if="${demo and !register}">
+      <summary>Demo accounts</summary>
+      <p>Choose a role to fill in the form.</p>
+      <button type="button" data-demo="owner@shelfsense.local" data-password="Owner@123"><span>owner@shelfsense.local</span><code>Owner@123</code></button>
+      <button type="button" data-demo="manager@shelfsense.local" data-password="Manager@123"><span>manager@shelfsense.local</span><code>Manager@123</code></button>
+      <button type="button" data-demo="cashier@shelfsense.local" data-password="Cashier@123"><span>cashier@shelfsense.local</span><code>Cashier@123</code></button>
+      <button type="button" data-demo="staff@shelfsense.local" data-password="Staff@123"><span>staff@shelfsense.local</span><code>Staff@123</code></button>
+    </details>
+  </section>
+</main></body></html>

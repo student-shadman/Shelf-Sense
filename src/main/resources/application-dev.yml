@@ -1,0 +1,10 @@
+server.address: 127.0.0.1
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/shelfsense;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  flyway.locations: classpath:db/migration/h2
+store:
+  demo: true
+  registration: true

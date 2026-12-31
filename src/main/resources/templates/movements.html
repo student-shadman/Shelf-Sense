@@ -1,0 +1,19 @@
+<section th:fragment="content">
+<div class="toolbar"><input class="search" type="search" placeholder="Search…" aria-label="Search rows" data-search>
+<select data-filter="product" aria-label="Product"><option value="">All products</option><option th:each="p:${catalog.products.values()}" th:value="${p.id}" th:text="${p.name}"></option></select>
+<select data-filter="type" aria-label="Movement"><option value="">All movements</option><option th:each="t:${types}" th:value="${t}" th:text="${t}"></option></select>
+<label>From<input type="date" data-from></label><label>To<input type="date" data-to></label></div>
+<div class="table"><table><thead><tr><th>When</th><th>Product / batch</th><th>Movement</th><th>Change</th><th>Balance</th><th>Reference</th><th>Recorded by</th></tr></thead>
+<tbody><tr th:each="a:${entries}" data-row th:attr="data-type=${a.movementType},data-product=${a.productId},data-date=${a.createdAt.atZone(zone).toLocalDate()}">
+<td th:text="${#temporals.format(a.createdAt.atZone(zone),'dd MMM yy, HH:mm')}"></td>
+<td><strong th:text="${catalog.products[a.productId].name}"></strong><small th:text="${batchNames[a.batchId]}"></small></td>
+<td><span th:text="${a.movementType}"></span><small th:text="${a.reason}"></small></td>
+<td><span class="badge" th:classappend="${a.quantityChange.signum()>0?'SAFE':'CRITICAL'}" th:text="${(a.quantityChange.signum()>0?'+':'')+a.quantityChange.toPlainString()}"></span></td>
+<td th:text="${a.balanceAfter}"></td>
+<td><a th:if="${a.referenceType=='Invoice' and till}" th:href="|/sales/${a.referenceId}/invoice|" th:text="|Invoice #${a.referenceId}|"></a>
+<a th:if="${a.referenceType=='Purchase' and manage}" th:href="|/purchases#po${a.referenceId}|" th:text="|PO #${a.referenceId}|"></a>
+<a th:if="${a.referenceType=='Waste'}" th:href="|/expiry?tab=waste#w${a.referenceId}|" th:text="|Waste #${a.referenceId}|"></a>
+<a th:if="${a.referenceType=='Batch'}" th:href="|/inventory/batches?batch=${a.batchId}|" th:text="|Batch #${a.batchId}|"></a>
+<span th:if="${(a.referenceType=='Invoice' and !till) or (a.referenceType=='Purchase' and !manage)}" th:text="|${a.referenceType} #${a.referenceId}|"></span></td>
+<td th:text="${people[a.performedBy]}"></td></tr></tbody></table></div>
+</section>

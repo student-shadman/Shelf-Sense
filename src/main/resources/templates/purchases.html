@@ -1,0 +1,29 @@
+<section th:fragment="content">
+<div class="toolbar"><input class="search" type="search" placeholder="Search…" aria-label="Search rows" data-search><span class="grow"></span><a href="/restocking" class="button light">Recommendations</a><button data-open="new">+ Draft order</button></div>
+<dialog id="new"><h2>Draft purchase order</h2><form method="post" th:action="@{/purchases}">
+<label>Supplier<select name="supplierId" required><option th:each="s:${vendors.values()}" th:if="${s.active}" th:value="${s.id}" th:text="${s.name}"></option></select></label><label>Product<select name="productId" required><option value="">Select product</option><option th:each="p:${catalog.products.values()}" th:if="${p.active}" th:value="${p.id}" th:text="|${p.name} · ${p.unitLabel}|"></option></select></label>
+<div class="fields"><label>Quantity<input type="number" name="qty" min="0.001" step="0.001" required></label><label>Unit cost ₹<input type="number" name="cost" min="0" step="0.01" required></label></div><label>Expected delivery<input type="date" name="expected"></label><label>Notes<input name="notes"></label>
+<button>Create draft</button></form></dialog>
+<article class="panel" data-row th:each="o:${orders}" th:with="draft=${o.status.name()=='DRAFT'},ordered=${o.status.name()=='ORDERED'}" th:id="|po${o.id}|">
+<div class="panel-title"><h2 th:text="${vendors[o.supplierId].name}"></h2><span th:text="${o.poNumber}"></span>
+<span class="badge" th:classappend="${draft?'':(ordered?'UPCOMING':(o.receivedDate!=null?'SAFE':'CRITICAL'))}" th:text="${o.status}"></span>
+<strong th:text="|₹${o.totalAmount}|"></strong></div>
+<p th:text="|Ordered on ${o.orderDate} · Expected ${o.expectedDeliveryDate}|"></p>
+<p th:if="${o.receivedDate}" th:text="|Received ${o.receivedDate}|"></p>
+<div class="line" th:each="i:${items[o.id]}">
+<strong th:text="${catalog.products[i.productId].name}"></strong><span th:text="${i.batchNumber}"></span>
+<span th:text="|${i.quantity} × ₹${i.unitCost}|"></span><b th:text="|₹${i.lineTotal}|"></b></div>
+<div th:if="${draft or ordered}" class="toolbar">
+<button th:if="${draft}" class="light" th:attr="data-open=|line${o.id}|">+ Add line</button>
+<dialog th:id="|line${o.id}|"><h2>Add order line</h2><form method="post" th:action="@{/purchases/line}">
+<input type="hidden" name="id" th:value="${o.id}"><label>Product<select name="productId" required><option value="">Select product</option><option th:each="p:${catalog.products.values()}" th:if="${p.active}" th:value="${p.id}" th:text="|${p.name} · ${p.unitLabel}|"></option></select></label><label>Quantity<input type="number" name="qty" min="0.001" step="0.001" required></label><label>Unit cost ₹<input type="number" name="cost" min="0" step="0.01" required></label><button>Add line</button></form></dialog>
+<form method="post" th:action="@{/purchases/status}" class="row"><input type="hidden" name="id" th:value="${o.id}">
+<button class="light" name="cancel" value="true">Cancel order</button><button th:if="${draft}" name="cancel" value="false">Mark ordered</button></form>
+<button th:if="${ordered}" th:attr="data-open=|receive${o.id}|">Receive stock</button></div>
+<dialog th:if="${ordered}" th:id="|receive${o.id}|"><h2>Receive order</h2>
+<form method="post" th:action="@{/purchases/receive}"><input type="hidden" name="id" th:value="${o.id}">
+<div th:each="i:${items[o.id]}"><h3 th:text="${catalog.products[i.productId].name}"></h3>
+<label>Batch<input th:name="|lot${i.id}|" required></label><div class="fields">
+<label>Use by<input type="date" th:name="|use${i.id}|"></label><label>Best before<input type="date" th:name="|best${i.id}|"></label></div></div>
+<button>Confirm receipt</button></form></dialog></article>
+</section>

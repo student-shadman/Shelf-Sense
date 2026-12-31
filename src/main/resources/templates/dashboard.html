@@ -1,0 +1,48 @@
+<section th:fragment="content">
+<div class="metrics">
+  <a class="panel metric" href="/sales"><span class="tile green"><svg aria-hidden="true"><use href="/icons.svg#rupee"/></svg></span>Today’s sales
+    <strong th:text="|₹${#numbers.formatDecimal(report.today.revenue,1,'COMMA',2,'POINT')}|"></strong></a>
+  <a class="panel metric" href="/inventory/batches"><span class="tile blue"><svg aria-hidden="true"><use href="/icons.svg#box"/></svg></span>Sellable stock value
+    <strong th:text="|₹${#numbers.formatDecimal(catalog.value,1,'COMMA',2,'POINT')}|"></strong></a>
+  <a class="panel metric" href="/reports"><span class="tile purple"><svg aria-hidden="true"><use href="/icons.svg#trend"/></svg></span>Est. gross profit today
+    <strong th:text="|₹${#numbers.formatDecimal(report.today.profit,1,'COMMA',2,'POINT')}|"></strong></a>
+  <a class="panel metric" href="/expiry"><span class="tile red"><svg aria-hidden="true"><use href="/icons.svg#clock"/></svg></span>Expired & critical
+    <strong th:text="${catalog.urgent}"></strong></a>
+  <a class="panel metric" href="/restocking"><span class="tile orange"><svg aria-hidden="true"><use href="/icons.svg#warn"/></svg></span>Reorder alerts
+    <strong th:text="${catalog.reorders}"></strong></a>
+</div>
+<div class="chart-grid">
+  <article class="panel"><div class="panel-title"><h2>Sales trend</h2><small>Last 7 days · ₹</small></div>
+    <div class="chart"><canvas id="trend" hidden></canvas>
+    <div class="fallback"><div th:each="d:${report.trend}" class="line"><span th:text="${d.label}"></span><b th:text="|₹${d.revenue} sales · ₹${d.profit} profit|"></b></div></div></div>
+  </article>
+  <article class="panel"><div class="panel-title"><h2>Expiry distribution</h2><small>Open batches</small></div>
+    <div class="chart"><canvas id="expiry-chart" hidden></canvas>
+    <div class="fallback"><div th:each="e:${report.distribution}" class="line"><span class="badge" th:classappend="${e.key}" th:text="${e.key}"></span><b th:text="${e.value}"></b></div></div></div>
+  </article>
+</div>
+<div class="chart-grid">
+  <article class="panel">
+    <div class="panel-title"><h2>Action required</h2><a href="/expiry">View expiry →</a></div>
+    <p th:if="${catalog.alerts==0}">No critical expiry or reorder alerts.</p>
+    <div class="line" th:each="lot:${urgent}">
+      <span class="tile red"><svg aria-hidden="true"><use href="/icons.svg#clock"/></svg></span>
+      <strong th:text="${lot.product.name}"></strong><small th:text="${lot.batch.batchNumber}"></small>
+      <span class="badge" th:classappend="${lot.status.level}" th:text="${lot.status.days<0 ? lot.status.label : lot.status.days+' days left'}"></span>
+      <a th:href="|/expiry?batch=${lot.batch.id}|">Review</a>
+    </div>
+    <div class="line" th:each="r:${low}">
+      <span class="tile orange"><svg aria-hidden="true"><use href="/icons.svg#stock"/></svg></span><strong th:text="${r.product.name}"></strong>
+      <small th:text="|${r.sellable.stripTrailingZeros().toPlainString()} ${r.product.unitLabel} left|"></small>
+      <a th:href="|/restocking?q=${r.product.sku}|">Reorder</a>
+    </div>
+  </article>
+  <article class="panel"><div class="panel-title"><h2>Recent activity</h2><a href="/inventory/movements">Ledger →</a></div>
+    <div class="line" th:each="a,i:${recent}" th:if="${i.index lt 6}">
+      <div><strong th:text="${catalog.products[a.productId].name}"></strong>
+      <small th:text="${#strings.replace(a.movementType.name(),'_',' ')}"></small></div>
+      <span class="badge" th:classappend="${a.quantityChange.signum()>0?'SAFE':'UPCOMING'}" th:text="${a.quantityChange.stripTrailingZeros().toPlainString()}"></span>
+      <small th:text="${#temporals.format(a.createdAt.atZone(zone),'dd MMM, HH:mm')}"></small>
+    </div>
+  </article>
+</div></section>

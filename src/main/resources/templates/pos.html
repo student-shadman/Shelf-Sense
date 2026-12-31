@@ -1,0 +1,32 @@
+<section th:fragment="content">
+<div class="pos">
+<div class="browse">
+<div class="toolbar">
+<label class="quick"><svg aria-hidden="true"><use href="/icons.svg#scan"/></svg><input type="search" placeholder="Scan barcode or search products" aria-label="Scan or search" id="scan" autocomplete="off" autofocus><kbd>F2</kbd></label></div>
+<div class="pills"><button class="selected" data-cat="">All</button><button th:each="c:${catalog.categories.values()}" th:attr="data-cat=${c.id}" th:text="${c.name}"></button></div>
+<p id="lookup" role="status"></p>
+<div class="shelf-grid">
+<button th:each="r:${catalog.rows}" th:if="${r.product.active}" th:with="p=${r.product}"
+ class="product panel" th:disabled="${r.sellable.signum()==0}"
+ th:attr="data-id=${p.id},data-name=${p.name},data-category=${p.categoryId},data-barcode=${p.barcode},data-fractional=${p.allowFractionalQty},data-unit=${p.unitLabel}">
+<div class="row"><small th:text="${p.sku}"></small><span class="grow"></span>
+<span class="dot" th:classappend="${r.sellable.signum()==0?'red':(r.next!=null and !r.next.isAfter(today.plusDays(7))?'orange':'green')}"></span></div>
+<b th:text="${p.name}"></b><span class="price" th:text="|₹${p.sellingPrice}|"></span>
+<small class="available" th:text="${r.sellable.signum()==0?'Unavailable':r.sellable.stripTrailingZeros().toPlainString()+' '+p.unitLabel+' available'}"></small>
+<small class="next" th:text="${r.next==null?'':(r.pastBest?'Past Best Before':'Next date · '+r.next.toString())}"></small>
+</button></div></div>
+<article class="panel cart">
+<div class="panel-title"><h2>Current sale</h2><button class="link" id="reset">Clear</button></div>
+<div id="cart"></div>
+<div id="message" role="alert"></div>
+<details><summary>Customer details</summary><div class="fields">
+<label>Name<input id="customer" maxlength="100"></label><label>Phone<input type="tel" id="phone" maxlength="25"></label></div></details>
+<div class="line"><span>Subtotal</span><b id="subtotal">₹0.00</b></div>
+<div class="line"><span>GST</span><b id="tax">₹0.00</b></div>
+<label class="line">Discount ₹<input id="discount" type="number" min="0" step="0.01" value="0"></label>
+<div class="line total"><strong>Total</strong><b id="total">₹0.00</b></div>
+<div class="pay"><label th:each="v:${payments}"><input type="radio" name="payment" th:value="${v}" th:checked="${v.name()=='CASH'}"><span th:text="${v}"></span></label></div>
+<label class="check flash warn" id="accept" hidden><input type="checkbox" id="allow">I acknowledge the past Best Before date.</label>
+<button id="checkout" disabled>Complete sale <kbd>F9</kbd></button>
+</article></div>
+</section>

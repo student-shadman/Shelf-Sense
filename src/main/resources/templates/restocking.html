@@ -1,0 +1,15 @@
+<section th:fragment="content">
+<details class="panel"><summary>How are recommendations calculated?</summary>
+<p>Reorder point = daily demand × delivery days + safety stock. Demand averages sales over 30 calendar days, using the product fallback when no sales exist. Lead time comes from the best-value offer or product default.</p>
+<p>EOQ = √(2 × annual demand × order cost / annual holding cost). Zero holding cost disables EOQ. Suggested quantity covers at least the shortfall. Prices assume prorated packs and are rounded per stock unit.</p></details>
+<div class="toolbar"><input class="search" type="search" placeholder="Search…" aria-label="Search rows" data-search><select data-filter="state" aria-label="Stock level"><option value="">All levels</option><option value="low">Reorder now</option><option value="ok">In stock</option></select>
+<a class="button light" href="/suppliers/compare">Compare offers</a></div>
+<div class="table"><table><thead><tr><th>Product</th><th>Sellable</th><th>Daily</th><th>Lead</th><th>Safety</th><th>ROP</th><th>EOQ</th><th>Best value</th><th>Suggested</th><th>Action</th></tr></thead>
+<tbody><tr th:each="r:${catalog.rows}" th:if="${r.product.active}" data-row th:attr="data-state=${r.low?'low':'ok'},data-extra=${r.product.sku}">
+<td><strong th:text="${r.product.name}"></strong><small><span class="badge" th:classappend="${r.low?'CRITICAL':'SAFE'}" th:text="${r.low?'Reorder now':'In stock'}"></span></small></td>
+<td th:text="${r.sellable}"></td><td th:text="${r.demand}"></td><td th:text="|${r.lead} d|"></td><td th:text="${r.product.safetyStock}"></td><td><b th:text="${r.rop}"></b></td><td th:text="${r.eoq}"></td>
+<td><span th:if="${r.choice}" th:text="${r.choice.supplier.name}"></span><small th:if="${r.cost!=null}" th:text="|₹${r.cost}/${r.product.unitLabel}|"></small><a th:unless="${r.choice}" href="/suppliers/compare">Add offer</a></td>
+<td><span th:if="${r.low}" th:text="|${r.suggested} ${r.product.unitLabel}|"></span><small th:if="${r.low and r.estimate!=null}" th:text="|₹${r.estimate}|"></small></td>
+<td><form th:if="${r.low and r.cost!=null and r.cost.signum()>0 and r.suggested.signum()>0}" method="post" th:action="@{/restocking/draft}">
+<input type="hidden" name="id" th:value="${r.product.id}"><button class="small">Draft PO</button></form></td></tr></tbody></table></div>
+</section>

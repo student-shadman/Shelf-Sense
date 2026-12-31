@@ -1,0 +1,7 @@
+<section th:fragment="content">
+<div class="toolbar"><input class="search" type="search" placeholder="Search…" aria-label="Search rows" data-search><label>From<input type="date" data-from></label><label>To<input type="date" data-to></label><small>Latest 300 events</small></div>
+<div class="table"><table><thead><tr><th>When</th><th>Account</th><th>Action</th><th>Record</th><th>Details</th></tr></thead>
+<tbody><tr data-row th:each="e:${events}" th:attr="data-date=${e.createdAt.atZone(zone).toLocalDate()}">
+<td th:text="${#temporals.format(e.createdAt.atZone(zone),'dd MMM yy, HH:mm')}"></td><td th:text="${e.userEmail}"></td><td th:text="${e.action}"></td>
+<td th:text="|${e.entityType} ${e.entityId ?: ''}|"></td><td th:text="${e.details}"></td></tr></tbody></table></div>
+</section>

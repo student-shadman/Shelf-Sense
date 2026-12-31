@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  flyway.locations: classpath:db/migration/postgresql
+server.servlet.session.cookie.secure: true
+store:
+  demo: false
+  registration: ${STORE_REGISTRATION:false}

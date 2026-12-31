@@ -1,0 +1,32 @@
+<section th:fragment="content">
+<div class="toolbar"><input class="search" type="search" placeholder="Search…" aria-label="Search rows" data-search><span class="grow"></span><a href="/suppliers/compare" class="button light">Compare prices</a><button data-open="new">+ Add supplier</button></div>
+<dialog id="new"><h2>New supplier</h2><form method="post" th:action="@{/suppliers}">
+
+<div class="fields">
+<label>Name<input name="name"  required></label>
+<label>Contact person<input name="contact"  ></label>
+<label>Phone<input name="phone"  ></label>
+<label>Email<input name="email"  type="email"></label>
+<label>Address<input name="address"  ></label>
+<label>Delivery days<input name="lead"  type="number" min="0" required></label>
+<label>Reliability (1–5)<input name="rating"  type="number" min="1" max="5" step=".01" required></label>
+<label class="check"><input type="checkbox" name="active" value="true" checked> Active</label></div>
+<button>Save supplier</button></form></dialog>
+<div class="grid"><article data-row class="panel" th:each="s:${vendors}"><div class="panel-title"><h2 th:text="${s.name}"></h2>
+<span class="badge" th:classappend="${s.active?'SAFE':''}" th:text="${s.active?'Active':'Inactive'}"></span></div>
+<p><span th:text="${s.contactPerson}"></span> <span th:text="${s.phone}"></span> <span th:text="${s.email}"></span><small th:text="${s.address}"></small></p>
+<div class="line"><b th:text="|★ ${s.reliabilityScore} / 5|"></b><span th:text="|${s.leadTimeDays} days delivery|"></span>
+<button class="small light" th:attr="data-open=|edit${s.id}|">Edit</button></div>
+<dialog th:id="|edit${s.id}|"><h2>Edit supplier</h2><form method="post" th:action="@{/suppliers}">
+<input type="hidden" name="id" th:value="${s.id}">
+<div class="fields">
+<label>Name<input name="name" th:value="${s.name}" required></label>
+<label>Contact person<input name="contact" th:value="${s.contactPerson}" ></label>
+<label>Phone<input name="phone" th:value="${s.phone}" ></label>
+<label>Email<input name="email" th:value="${s.email}" type="email"></label>
+<label>Address<input name="address" th:value="${s.address}" ></label>
+<label>Delivery days<input name="lead" th:value="${s.leadTimeDays}" type="number" min="0" required></label>
+<label>Reliability (1–5)<input name="rating" th:value="${s.reliabilityScore}" type="number" min="1" max="5" step=".01" required></label>
+<label class="check"><input type="checkbox" name="active" value="true" th:checked="${s.active}"> Active</label></div>
+<button>Save supplier</button></form></dialog></article></div>
+</section>

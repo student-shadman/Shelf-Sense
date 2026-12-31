@@ -1,0 +1,26 @@
+<section th:fragment="content">
+<article class="panel receipt">
+<div class="panel-title"><h2>ShelfSense Market</h2><span th:text="${bill.invoiceNumber}"></span></div>
+<div class="line"><span th:text="${#temporals.format(bill.createdAt.atZone(zone),'dd MMM yyyy, HH:mm')}"></span><span th:text="|Cashier · ${people[bill.cashierId]}|"></span><b th:text="${bill.paymentMethod}"></b></div>
+<p th:text="${bill.customerName ?: 'Walk-in customer'}"></p><small th:text="${bill.customerPhone}"></small>
+<div class="table"><table><thead><tr><th>Item / allocation</th><th>Qty</th><th>Unit ₹</th><th>GST</th><th>Amount</th></tr></thead>
+<tbody><tr th:each="l:${lines}"><td><strong th:text="${l.productName}"></strong>
+<small th:each="a:${allocations[l.id]}" th:text="|${batchNames[a.batchId]} × ${a.allocatedQuantity} · returned ${a.returnedQuantity}|"></small></td>
+<td th:text="${l.quantity}"></td><td th:text="${l.unitSellingPrice}"></td><td th:text="|${l.taxRate}% · ₹${l.taxAmount}|"></td><td th:text="|₹${l.lineTotal}|"></td></tr></tbody></table></div>
+<div class="line">Subtotal<b th:text="|₹${bill.subtotal}|"></b></div><div class="line">GST<b th:text="|₹${bill.taxAmount}|"></b></div>
+<div class="line">Discount<b th:text="|−₹${bill.discountAmount}|"></b></div>
+<div class="line total">Total billed<b th:text="|₹${bill.totalAmount}|"></b></div>
+<div class="line" th:each="r:${refunds}"><span th:text="|Refund · ${r.reason}|"></span><b th:text="|₹${r.refundAmount}|"></b></div>
+<div class="toolbar no-print"><a class="button light" href="/pos">New sale</a>
+<button class="light" th:unless="${bill.status.name()=='RETURNED'}" data-open="return">Process return</button>
+<button id="print">Print invoice</button></div>
+<dialog id="return"><h2>Process return</h2>
+<form method="post" th:action="|/sales/${bill.id}/return|">
+<label>Sold batch<select name="allocation" required><th:block th:each="l:${lines}">
+<option th:each="a:${allocations[l.id]}" th:if="${a.allocatedQuantity gt a.returnedQuantity}" th:value="${a.id}"
+th:text="|${l.productName} · ${batchNames[a.batchId]} · ${a.allocatedQuantity.subtract(a.returnedQuantity)} available|"></option></th:block></select></label>
+<label>Quantity<input name="qty" type="number" min=".001" step=".001" required></label>
+<label>Disposition<select name="restock"><option value="true">Restock original batch</option><option value="false">Damaged · send to waste</option></select></label>
+<label>Reason<input name="reason" required></label><button>Record return</button></form></dialog>
+</article>
+</section>

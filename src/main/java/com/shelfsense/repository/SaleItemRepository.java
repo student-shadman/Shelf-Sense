@@ -1,0 +1,11 @@
+package com.shelfsense.repository;
+
+import com.shelfsense.entity.SaleItem;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface SaleItemRepository extends JpaRepository<SaleItem, Long> {
+    List<SaleItem> findBySaleIdOrderById(Long saleId);
+}
